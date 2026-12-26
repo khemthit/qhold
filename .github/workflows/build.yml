@@ -1,0 +1,104 @@
+# Tests every change, makes the disk image and tries it out.
+# A tag such as v1.1 also publishes the disk image as version 1.1.
+#
+# To publish, give GitHub the certificate "QHold Signing" once. Export it from Keychain Access as Signing.p12, then:
+#     base64 -i ~/Downloads/Signing.p12 | gh secret set SIGNING_CERTIFICATE
+#     gh secret set SIGNING_PASSWORD
+# Keep the file and its password safe and out of the project. With another certificate, everybody has to give QHold
+# its permission again. After that, every version is a tag:
+#     git tag v1.1 && git push origin v1.1
+# If no Mac is free, GitHub cancels the run after about 15 minutes: choose Re-run all jobs on the Actions page.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      # QHold needs the macOS 27.3 SDK. The Xcode that this machine selects by itself is older.
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test
+        run: swift test
+
+      - name: Take the version from the tag
+        if: github.ref_type == 'tag'
+        run: |
+          plutil -replace CFBundleShortVersionString -string "${GITHUB_REF_NAME#v}" Info.plist
+          plutil -replace CFBundleVersion -string "$GITHUB_RUN_NUMBER" Info.plist
+
+      - name: Get the signing certificate
+        env:
+          CERTIFICATE: ${{ secrets.SIGNING_CERTIFICATE }}
+          PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [ -z "$CERTIFICATE" ]; then
+            echo "::warning::No signing certificate. Whoever updates to this build has to give QHold its permission again."
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          base64 --decode <<<"$CERTIFICATE" >"$RUNNER_TEMP/signing.p12"
+          security create-keychain -p "$PASSWORD" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$PASSWORD" "$keychain"
+          security import "$RUNNER_TEMP/signing.p12" -k "$keychain" -P "$PASSWORD" -T /usr/bin/codesign
+          # Otherwise codesign waits for somebody to click Allow.
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$PASSWORD" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain"
+
+      - name: Make the disk image
+        # On GitHub's machines, macOS sometimes takes the new disk away while it is being filled. Then once more.
+        run: ./build.sh dmg || { sleep 30; ./build.sh dmg; }
+
+      - name: Publish only what is signed with the certificate
+        if: github.ref_type == 'tag'
+        run: |
+          # build.sh writes this file only when it signed with a certificate.
+          if [ ! -s .signing-identity ]; then
+            echo "::error::Not published: QHold is not signed with a certificate. Follow the steps at the top of build.yml, then delete the tag on GitHub and push it again."
+            exit 1
+          fi
+
+      - name: Install it and see QHold start
+        run: |
+          diskutil image attach --nobrowse build/QHold.dmg
+          cp -R /Volumes/QHold/QHold.app /Applications/
+          codesign --verify --strict --all-architectures /Applications/QHold.app
+          open /Applications/QHold.app
+          sleep 20
+          pgrep -x QHold || { echo "::error::QHold was installed but is not running."; exit 1; }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: QHold
+          path: build/QHold.dmg
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: QHold
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" QHold.dmg --repo "$GITHUB_REPOSITORY" \
+            --title "QHold ${GITHUB_REF_NAME#v}" --generate-notes

@@ -115,9 +115,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             app: .init(pid: getpid(), bundleID: nil), start: ProcessInfo.processInfo.systemUptime, duration: settings.duration)
         overlay.show(hold, style: settings.panelStyle, name: "QHold", icon: NSApp.applicationIconImage)
         holdTimer?.invalidate()
-        holdTimer = .scheduledTimer(withTimeInterval: hold.duration + 0.4, repeats: false) { [weak self] _ in
+        let timer = Timer(timeInterval: hold.duration + 0.4, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated { self?.overlay.hide() }
         }
+        // Also while the menu is open again, to try the next style.
+        RunLoop.main.add(timer, forMode: .common)
+        holdTimer = timer
     }
 
     private func finishHold() {

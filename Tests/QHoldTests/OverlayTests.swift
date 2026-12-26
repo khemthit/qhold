@@ -36,6 +36,15 @@ struct OverlayTests {
         #expect(long.width <= 440 + 96 && long.height <= 280 + 96)
     }
 
+    @Test("Goes from nothing to all in the time of the hold, and stands still when the keys come up")
+    func progress() {
+        let model = HoldModel()
+        model.hold = .init(app: .init(pid: 0, bundleID: nil), start: 100, duration: 2)
+        #expect([99, 100, 101, 102, 103].map(model.progress(at:)) == [0, 0, 0.5, 1, 1])
+        model.releasedAt = 100.5
+        #expect(model.progress(at: 103) == 0.25)
+    }
+
     @Test("The drop hangs on until the end, and lets go when the time is up")
     @available(macOS 26, *)
     func dropLetsGo() {

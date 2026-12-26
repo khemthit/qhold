@@ -5,7 +5,7 @@
 #     base64 -i ~/Downloads/Signing.p12 | gh secret set SIGNING_CERTIFICATE
 #     gh secret set SIGNING_PASSWORD
 # Keep the file and its password safe and out of the project. With another certificate, everybody has to give QHold
-# its permission again. After that, every version is a tag:
+# its permission again, so nothing is published then. After that, every version is a tag:
 #     git tag v1.1 && git push origin v1.1
 # If no Mac is free, GitHub cancels the run after about 15 minutes: choose Re-run all jobs on the Actions page.
 name: Build
@@ -64,9 +64,9 @@ jobs:
       - name: Publish only what is signed with the certificate
         if: github.ref_type == 'tag'
         run: |
-          # build.sh writes this file only when it signed with a certificate.
-          if [ ! -s .signing-identity ]; then
-            echo "::error::Not published: QHold is not signed with a certificate. Follow the steps at the top of build.yml, then delete the tag on GitHub and push it again."
+          # build.sh writes down the SHA-1 of the certificate it signed with. This is the one of "QHold Signing".
+          if [ "$(cat .signing-identity 2>/dev/null)" != 06D0FCCD96ECB26074C5EDFFDCBCAF0DAE0FFE7C ]; then
+            echo "::error::Not published: QHold is not signed with the certificate of its other versions. Follow the steps at the top of build.yml, then delete the tag on GitHub and push it again."
             exit 1
           fi
 

@@ -43,4 +43,15 @@ struct AccessTests {
         let version = OperatingSystemVersion(majorVersion: major, minorVersion: minor, patchVersion: 0)
         #expect(AccessGuide(version: version, isLimited: isLimited).steps.contains { $0.contains("−") })
     }
+
+    @Test("Its window opens on the side where System Settings has no switches", arguments: [
+        ("en-TH", 24.0), ("th-TH", 24), (nil, 24), ("ar-SA", 936), ("he-IL", 936),
+        // Written from right to left too, but System Settings does not speak it.
+        ("fa-IR", 24),
+    ])
+    @MainActor
+    func side(language: String?, x: Double) {
+        let area = NSRect(x: 0, y: 60, width: 1400, height: 800)
+        #expect(PermissionWindow.topLeft(width: 440, in: area, language: language) == NSPoint(x: x, y: 836))
+    }
 }

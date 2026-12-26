@@ -17,6 +17,12 @@ final class PermissionWindow {
         panel.isReleasedWhenClosed = false
     }
 
+    /// Away from the switches in the window of System Settings: they are on the right, in Arabic and Hebrew on the left.
+    static func topLeft(width: CGFloat, in area: NSRect, language: String? = Locale.preferredLanguages.first) -> NSPoint {
+        let isMirrored = ["ar", "he"].contains(language?.prefix(2))
+        return NSPoint(x: isMirrored ? area.maxX - width - 24 : area.minX + 24, y: area.maxY - 24)
+    }
+
     /// `isLimited`: QHold was allowed to control chosen apps only.
     func show(isLimited: Bool) {
         let guide = AccessGuide(version: ProcessInfo.processInfo.operatingSystemVersion, isLimited: isLimited)
@@ -24,7 +30,7 @@ final class PermissionWindow {
         panel.contentView = content
         panel.setContentSize(content.fittingSize)
         if !panel.isVisible, let area = NSScreen.main?.visibleFrame {
-            panel.setFrameTopLeftPoint(NSPoint(x: area.maxX - panel.frame.width - 24, y: area.maxY - 24))
+            panel.setFrameTopLeftPoint(Self.topLeft(width: panel.frame.width, in: area))
         }
         // Without taking the keyboard from the app in front.
         panel.orderFrontRegardless()

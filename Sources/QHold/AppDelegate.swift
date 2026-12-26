@@ -134,8 +134,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Before the app can answer.
         veil?.lift { Set(AppWindow.visible(of: quit.pid).map(\.number)) }
         veil = nil
-        // Asks the app to quit, as its Quit command does, so it can still offer to save.
-        app.terminate()
+        app.quit()
     }
 }
 

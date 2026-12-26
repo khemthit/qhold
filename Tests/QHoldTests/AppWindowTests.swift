@@ -40,4 +40,13 @@ struct AppWindowTests {
         let list = [Self.window(1, layer: layer, alpha: alpha, frame: frame), Self.window(2)]
         #expect(AppWindow.visible(of: 7, in: list).map(\.number) == [2])
     }
+
+    @Test("An open menu is a window of the app too, on a layer of its own", arguments: [
+        ("a menu", 7, 101, true), ("a menu of another app", 8, 101, false),
+        ("a hint, which is higher", 7, 103, false), ("its icon in the menu bar", 7, 25, false),
+    ])
+    func menu(_: String, pid: pid_t, layer: Int, expected: Bool) {
+        let list = [Self.window(1), Self.window(2, pid: pid, layer: layer), Self.window(3, pid: 9)]
+        #expect(AppWindow.hasOpenMenu(7, in: list) == expected)
+    }
 }

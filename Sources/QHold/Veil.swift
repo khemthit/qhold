@@ -97,12 +97,7 @@ struct AppWindow: Equatable {
     let frame: CGRect
 
     /// What a person sees of an app, front to back.
-    static func visible(of pid: pid_t) -> [AppWindow] {
-        let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
-        return visible(of: pid, in: list as? [[CFString: Any]] ?? [])
-    }
-
-    static func visible(of pid: pid_t, in list: [[CFString: Any]]) -> [AppWindow] {
+    static func visible(of pid: pid_t, in list: [[CFString: Any]] = onScreen()) -> [AppWindow] {
         list.compactMap { window in
             // Tiny windows and invisible ones are not for the person. From the menu bar's layer up, nothing is
             // part of an app's own windows any more.
@@ -114,5 +109,15 @@ struct AppWindow: Equatable {
             else { return nil }
             return AppWindow(number: number, layer: layer, frame: frame)
         }
+    }
+
+    static func hasOpenMenu(_ pid: pid_t, in list: [[CFString: Any]] = onScreen()) -> Bool {
+        list.contains {
+            $0[kCGWindowOwnerPID] as? pid_t == pid && $0[kCGWindowLayer] as? Int == NSWindow.Level.popUpMenu.rawValue
+        }
+    }
+
+    private static func onScreen() -> [[CFString: Any]] {
+        CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[CFString: Any]] ?? []
     }
 }

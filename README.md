@@ -42,7 +42,7 @@ QHold does nothing in Finder, and it leaves ⌘Q alone in the ⌘Tab app switche
 - **Keyboard layouts.** QHold goes by the position of the Q key on a US keyboard, so it works with a Thai layout. It does not work with layouts that put another letter there: on French AZERTY, holding ⌘A would quit the app, and ⌘Q would still quit at once.
 - **Remote desktops and virtual machines.** QHold also holds back ⌘Q meant for the remote computer. Add such an app to Excluded Apps to send ⌘Q through.
 
-QHold never stores, logs or sends key presses. The only things it saves are the settings in its menu.
+QHold never stores, logs or sends key presses. The only things it saves are the settings in its menu. After a full hold it asks the app in front whether you may be typing, but never what, and may then choose Quit in its menu.
 
 ## Build it yourself
 

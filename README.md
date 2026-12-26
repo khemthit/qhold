@@ -4,7 +4,7 @@
 
 Hold ⌘Q to quit an app. A short press does nothing, so you cannot quit by accident.
 
-QHold is a free menu bar app for macOS 14 and later. It has been tested on macOS 27.3 only.
+QHold is a free menu bar app for macOS 14 and later, for Macs with Apple silicon or Intel. It has been tested on macOS 15, 26 and 27, but not on macOS 14, and on Intel only with macOS 15.
 
 ## Install
 

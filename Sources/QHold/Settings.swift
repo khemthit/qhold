@@ -33,3 +33,12 @@ struct Settings {
         nonmutating set { defaults.set(newValue.sorted(), forKey: "excludedApps") }
     }
 }
+
+extension UserDefaults {
+    /// Moves everything that is stored under another identifier to here. What is already here stays as it is.
+    func takeOver(_ identifier: String) {
+        let old = persistentDomain(forName: identifier) ?? [:]
+        for (key, value) in old where object(forKey: key) == nil { set(value, forKey: key) }
+        if !old.isEmpty { removePersistentDomain(forName: identifier) }
+    }
+}

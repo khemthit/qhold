@@ -7,7 +7,7 @@ import Testing
 @Suite("Menu")
 final class AppMenuTests {
     /// A path, so that the file lands in the temporary folder and not among the Mac's own preferences.
-    private let suite = NSTemporaryDirectory() + "q-hold-tests-\(UUID().uuidString)"
+    private let suite = NSTemporaryDirectory() + "qhold-tests-\(UUID().uuidString)"
     private let settings: Settings
     private var needsAccess = false
     private var changes = 0

@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-bundle_id=local.q-hold
+bundle_id=local.qhold
 installed=/Applications/QHold.app
 
 fail() {

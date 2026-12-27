@@ -14,7 +14,7 @@ QHold is a free menu bar app for macOS 14 and later, for Macs with Apple silicon
 
 QHold starts by itself once the permission is on. Its icon, a key with a ⌘ on it, is in the menu bar.
 
-To update, quit QHold from the menu bar (if you hid the icon, open QHold again first), because macOS does not replace an app that is running. Then install the new version in the same way, and choose **Replace** when macOS asks. If QHold asks for its permission again, follow the steps in its window, and choose Launch at Login again if you use it. If other people are logged in on the same Mac, they have to quit QHold too before you replace it.
+To update, quit QHold from the menu bar (if you hid the icon, open QHold again first), because macOS does not replace an app that is running. Then install the new version in the same way, and choose **Replace** when macOS asks. If QHold asks for its permission again, follow the steps in its window. If a version needs anything else, its [notes](../../releases/latest) say so. If other people are logged in on the same Mac, they have to quit QHold too before you replace it.
 
 To remove QHold, quit it in the same way and move it from Applications to the Trash.
 
